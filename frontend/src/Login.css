@@ -1,0 +1,186 @@
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  background: #f7faf7;
+}
+
+
+/* LEFT SIDE */
+
+.login-left {
+  width: 45%;
+  background: #eaf6ed;
+  padding: 35px 50px;
+  position: relative;
+}
+
+.login-brand {
+  font-size: 23px;
+  font-weight: 700;
+  color: #277a45;
+}
+
+.login-message {
+  position: absolute;
+  top: 40%;
+  transform: translateY(-50%);
+}
+
+.login-message p {
+  color: #4c9b63;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.login-message h1 {
+  font-size: 50px;
+  line-height: 1.1;
+  color: #183b25;
+  margin: 15px 0;
+}
+
+.login-message span {
+  color: #66756b;
+  font-size: 16px;
+  line-height: 1.6;
+  display: block;
+  max-width: 400px;
+}
+
+
+/* BACK BUTTON */
+
+.back-home {
+  position: absolute;
+  top: 30px;
+  right: 40px;
+  border: none;
+  background: transparent;
+  color: #52715c;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+
+/* RIGHT SIDE */
+
+.login-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px;
+}
+
+.login-box {
+  width: 100%;
+  max-width: 430px;
+}
+
+.login-box h2 {
+  font-size: 32px;
+  color: #183b25;
+  margin-bottom: 8px;
+}
+
+.login-subtitle {
+  color: #718077;
+  margin-bottom: 35px;
+}
+
+
+/* FORM */
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: #385341;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 14px 15px;
+  border: 1px solid #d7e3d9;
+  border-radius: 9px;
+  outline: none;
+  font-size: 14px;
+  background: white;
+}
+
+.form-group input:focus {
+  border-color: #4c9b63;
+}
+
+
+/* LOGIN BUTTON */
+
+.login-submit-btn {
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 9px;
+  background: #277a45;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-submit-btn:hover {
+  background: #1e6338;
+}
+
+
+/* SIGNUP */
+
+.signup-text {
+  text-align: center;
+  margin-top: 25px;
+  color: #718077;
+  font-size: 14px;
+}
+
+.signup-text button {
+  border: none;
+  background: none;
+  color: #277a45;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 750px) {
+
+  .login-page {
+    flex-direction: column;
+  }
+
+  .login-left {
+    width: 100%;
+    min-height: 300px;
+  }
+
+  .login-message {
+    position: static;
+    transform: none;
+    margin-top: 70px;
+  }
+
+  .login-message h1 {
+    font-size: 38px;
+  }
+
+  .back-home {
+    right: 25px;
+  }
+}
