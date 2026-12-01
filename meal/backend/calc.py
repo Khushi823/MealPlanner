@@ -63,7 +63,7 @@ def calculate_protein_requirement(weight, goal, activity_level):
     if activity_level == "moderate":
         protein_per_kg += 0.2
 
-    elif activity_level == "very-active":
+    elif activity_level == "active":
         protein_per_kg += 0.4
 
     protein = weight * protein_per_kg

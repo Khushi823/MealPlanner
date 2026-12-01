@@ -1,5 +1,6 @@
 import { useState } from "react";
-import "./Signup.css";
+import "./signup.css";
+import API_BASE_URL from "./api";
 
 function Signup({ onBackToHome, onLogin }) {
   const [username, setUsername] = useState("");
@@ -7,27 +8,52 @@ function Signup({ onBackToHome, onLogin }) {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    if (!username || !email || !password || !confirmPassword) {
-      alert("Please fill in all fields.");
+  if (!username || !email || !password || !confirmPassword) {
+    alert("Please fill in all fields.");
+    return;
+  }
+
+  if (password !== confirmPassword) {
+    alert("Passwords do not match.");
+    return;
+  }
+
+  if (password.length < 6) {
+    alert("Password must contain at least 6 characters.");
+    return;
+  }
+
+  try {
+    const response = await fetch(`${API_BASE_URL}/signup`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        username,
+        email,
+        password,
+      }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      alert(result.detail || "Signup failed.");
       return;
     }
 
-    if (password !== confirmPassword) {
-      alert("Passwords do not match.");
-      return;
-    }
+    alert("Account created successfully!");
+    onLogin();   // Login page pe bhej dega
 
-    if (password.length < 6) {
-      alert("Password must contain at least 6 characters.");
-      return;
-    }
-
-    alert("Sign Up form is valid!");
-  };
-
+  } catch (error) {
+    console.error(error);
+    alert("Could not connect to the server.");
+  }
+};
   return (
     <div className="signup-page">
 
@@ -37,7 +63,7 @@ function Signup({ onBackToHome, onLogin }) {
         </button>
 
         <div className="signup-brand">
-          🍴 NutriPlan
+          🍴 NutriEase
         </div>
 
         <div className="signup-message">
@@ -64,7 +90,7 @@ function Signup({ onBackToHome, onLogin }) {
           <h2>Create your account</h2>
 
           <p className="signup-subtitle">
-            Join NutriPlan and make meal planning easier.
+            Join NutriEase and make meal planning easier.
           </p>
 
           <form onSubmit={handleSubmit}>

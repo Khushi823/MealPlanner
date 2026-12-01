@@ -217,3 +217,117 @@
   z-index: 20;
   pointer-events: auto;
 }
+
+/* All four meal plans */
+.all-meal-plans {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  margin-top: 30px;
+}
+
+/* Individual plan section */
+.meal-plan-option {
+  background: #ffffff;
+  border: 1px solid #dce8df;
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+/* Plan heading */
+.plan-heading {
+  border-bottom: 1px solid #e5e5e5;
+  padding-bottom: 15px;
+  margin-bottom: 20px;
+}
+
+.plan-heading h2 {
+  color: #246b45;
+  margin: 0 0 6px;
+}
+
+.plan-heading p {
+  color: #777;
+  margin: 0;
+}
+
+/* Nutrition information */
+.plan-nutrition {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.plan-nutrition div {
+  background: #f1f8f3;
+  padding: 15px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.plan-nutrition span {
+  display: block;
+  color: #666;
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+
+.plan-nutrition strong {
+  color: #246b45;
+  font-size: 17px;
+}
+
+/* Four meal cards */
+.meal-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.meal-card {
+  background: #fafcfb;
+  border: 1px solid #e2e9e4;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.meal-card h3 {
+  color: #333;
+  margin: 12px 0;
+}
+
+.meal-type {
+  color: #246b45;
+  font-weight: bold;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.meal-nutrition {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 12px;
+}
+
+.meal-card p {
+  color: #666;
+  margin: 6px 0;
+}
+
+/* Responsive layout */
+@media (max-width: 650px) {
+  .plan-nutrition {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .meal-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .meal-plan-option {
+    padding: 16px;
+  }
+}

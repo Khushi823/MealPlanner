@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./Kitchen.css";
+import API_BASE_URL from "./api";
 
 function Kitchen({ onBack }) {
   const [form, setForm] = useState({
@@ -36,7 +37,7 @@ function Kitchen({ onBack }) {
 
     try {
       const response = await fetch(
-        "http://localhost:8000/recommend-meals/kitchen",
+        `${API_BASE_URL}/recommend-meals/kitchen`,
         {
           method: "POST",
           headers: {

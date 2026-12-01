@@ -1,8 +1,8 @@
 import { useState } from "react";
-import Signup from "./Signup.jsx";
+import Signup from "./signup.jsx";
 import "./App.css";
-import Dashboard from "./dashboard.jsx";
-import Login from "./login.jsx";
+import Dashboard from "./Dashboard.jsx";
+import Login from "./Login.jsx";
 import MealPlan from "./MealPlan.jsx";
 import Kitchen from "./Kitchen.jsx";
 import MyDetails from "./MyDetail.jsx";
@@ -94,7 +94,7 @@ function App() {
 
         <div className="logo">
           <span>🍴</span>
-          NutriPlan
+          NutriEase
         </div>
 
         <div className="nav-actions">

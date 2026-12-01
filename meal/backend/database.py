@@ -184,22 +184,31 @@ def get_meals_by_available_ingredients(available_ingredients, diet):
     meals = cursor.fetchall()
     connection.close()
 
-    available = set(
+    # Normalize available ingredients
+    available = {
         ingredient.strip().lower()
         for ingredient in available_ingredients
-    )
+        if ingredient and ingredient.strip()
+    }
 
     result = []
 
     for meal in meals:
 
-        meal_ingredients = set(
+        # Handle missing ingredient data safely
+        if not meal[8]:
+            continue
+
+        meal_ingredients = {
             ingredient.strip().lower()
             for ingredient in meal[8].split(",")
-        )
+            if ingredient.strip()
+        }
+
+        if not meal_ingredients:
+            continue
 
         matched = meal_ingredients.intersection(available)
-
         missing = meal_ingredients - available
 
         match_percentage = (
@@ -228,7 +237,6 @@ def get_meals_by_available_ingredients(available_ingredients, diet):
     )
 
     return result
-
 
 # function for signup
 def create_signup(username, email, password_hash):

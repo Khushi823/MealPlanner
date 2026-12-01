@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./MealPlan.css";
+import API_BASE_URL from "./api";
 
 function MealPlan({ onBack, onNavigate }) {
   const [form, setForm] = useState({
@@ -29,8 +30,8 @@ function MealPlan({ onBack, onNavigate }) {
     setMealPlan(null);
 
     try {
-      const response = await fetch(
-        "http://localhost:8000/recommend-meals",
+         const response = await fetch(
+         `${API_BASE_URL}/recommend-meals`,
         {
           method: "POST",
           headers: {
@@ -232,54 +233,82 @@ function MealPlan({ onBack, onNavigate }) {
                </strong>
             </div>
 
-            <div>
-              <span>Actual Calories</span>
-              <strong>
-               {mealPlan.recommended_meals?.total_calories ?? "—"} kcal
-              </strong>
-            </div>
-
-            <div>
-              <span>Actual Protein</span>
-              <strong>
-                {mealPlan.recommended_meals?.total_protein ?? "—"} g
-              </strong>
-            </div>
         </div>
 
           <div className="meal-cards">
 
-            {["breakfast", "lunch", "snack", "dinner"].map((type) => {
+            <div className="all-meal-plans">
 
-              const meal = mealPlan.recommended_meals?.[type];
+  {mealPlan.plans?.map((plan) => (
 
-              if (!meal) return null;
+    <div className="meal-plan-option" key={plan.plan_number}>
 
-              return (
-                <div className="meal-card" key={type}>
+      <div className="plan-heading">
+        <h2>Meal Plan {plan.plan_number}</h2>
+        <p>Your personalized daily meal combination</p>
+      </div>
 
-                  <span className="meal-type">
-                    {type.toUpperCase()}
-                  </span>
+      <div className="plan-nutrition">
 
-                  <h3>{meal.name}</h3>
+        <div>
+          <span>Total Calories</span>
+          <strong>{plan.total_calories} kcal</strong>
+        </div>
 
-                  <div className="meal-nutrition">
-                    <span>🔥 {meal.calories} kcal</span>
-                    <span>💪 {meal.protein} g protein</span>
-                  </div>
+        <div>
+          <span>Protein</span>
+          <strong>{plan.total_protein} g</strong>
+        </div>
 
-                  <p>
-                    Carbs: {meal.carbs} g
-                  </p>
+        <div>
+          <span>Carbohydrates</span>
+          <strong>{plan.total_carbs} g</strong>
+        </div>
 
-                  <p>
-                    Fat: {meal.fat} g
-                  </p>
+        <div>
+          <span>Fat</span>
+          <strong>{plan.total_fat} g</strong>
+        </div>
 
-                </div>
-              );
-            })}
+      </div>
+
+      <div className="meal-cards">
+
+        {["breakfast", "lunch", "snack", "dinner"].map((type) => {
+
+          const meal = plan[type];
+
+          if (!meal) return null;
+
+          return (
+            <div className="meal-card" key={type}>
+
+              <span className="meal-type">
+                {type.toUpperCase()}
+              </span>
+
+              <h3>{meal.name}</h3>
+
+              <div className="meal-nutrition">
+                <span>🔥 {meal.calories} kcal</span>
+                <span>💪 {meal.protein} g protein</span>
+              </div>
+
+              <p>Carbs: {meal.carbs} g</p>
+              <p>Fat: {meal.fat} g</p>
+
+            </div>
+          );
+
+        })}
+
+      </div>
+
+    </div>
+
+  ))}
+
+</div>
 
           </div>
 

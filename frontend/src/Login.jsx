@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./Login.css";
+import API_BASE_URL from "./api";
 
 function Login({ onBackToHome, onSignup, onLoginSuccess }) {
   const [username, setUsername] = useState("");
@@ -14,7 +15,7 @@ function Login({ onBackToHome, onSignup, onLoginSuccess }) {
     }
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/login", {
+      const response = await fetch(`${API_BASE_URL}/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -49,7 +50,7 @@ function Login({ onBackToHome, onSignup, onLoginSuccess }) {
         </button>
 
         <div className="login-brand">
-          🍴 NutriPlan
+          🍴 NutriEase
         </div>
 
         <div className="login-message">
@@ -77,7 +78,7 @@ function Login({ onBackToHome, onSignup, onLoginSuccess }) {
           <h2>Welcome back</h2>
 
           <p className="login-subtitle">
-            Login to continue to your NutriPlan account.
+            Login to continue to your NutriEase account.
           </p>
 
           <form onSubmit={handleSubmit}>

@@ -8,7 +8,7 @@ function Dashboard({ username, email, onLogout ,onNavigate}) {
       <aside className="sidebar">
 
         <div className="dashboard-logo">
-          🍴 NutriPlan
+          🍴 NutriEase
         </div>
 
         <nav className="sidebar-nav">

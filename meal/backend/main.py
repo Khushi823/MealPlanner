@@ -3,7 +3,7 @@ from pydantic import BaseModel, Field
 from fastapi.middleware.cors import CORSMiddleware
 from AI_model import recommend_meals_by_ai
 import bcrypt
-
+from itertools import product
 
 
 
@@ -110,22 +110,21 @@ class LoginRequest(BaseModel):
 def rank_kitchen_meals(meals, target_calories, target_protein):
 
     for meal in meals:
+        # Decide calorie and protein target according to meal type
 
-        # Decide calorie target according to meal type
-
-        if meal["meal_type"] == "breakfast":
+        if meal["meal_type"].lower() == "breakfast":
             meal_target_calories = target_calories * 0.25
             meal_target_protein = target_protein * 0.25
 
-        elif meal["meal_type"] == "lunch":
+        elif meal["meal_type"].lower() == "lunch":
             meal_target_calories = target_calories * 0.35
             meal_target_protein = target_protein * 0.35
 
-        elif meal["meal_type"] == "snack":
+        elif meal["meal_type"].lower() == "snack":
             meal_target_calories = target_calories * 0.10
             meal_target_protein = target_protein * 0.10
 
-        elif meal["meal_type"] == "dinner":
+        elif meal["meal_type"].lower() == "dinner":
             meal_target_calories = target_calories * 0.30
             meal_target_protein = target_protein * 0.30
 
@@ -161,8 +160,34 @@ def rank_kitchen_meals(meals, target_calories, target_protein):
         key=lambda meal: meal["recommendation_score"]
     )
 
-    return meals
+    # -----------------------------------
+    # SELECT ONE BEST MEAL PER CATEGORY
+    # -----------------------------------
 
+    best_meals = {}
+
+    for meal in meals:
+
+        meal_type = meal["meal_type"].lower()
+
+        if meal_type not in best_meals:
+            best_meals[meal_type] = meal
+
+    return list(best_meals.values())
+
+DEFAULT_INGREDIENTS = [
+    "water",
+    "common salt",
+    "salt",
+    "Cooking oil",
+    "turmeric",
+    "red chilli powder",
+    "cumin seeds",
+    "coriander powder",
+    "garam masala",
+    "spices",
+    "sugar",
+]
 
 @app.post("/recommend-meals/kitchen")
 def recommend_kitchen_meals(data: KitchenRequest):
@@ -195,16 +220,26 @@ def recommend_kitchen_meals(data: KitchenRequest):
     )
 
     # 5. Find meals using available kitchen ingredients
+
+    user_ingredients = [
+    ingredient.strip().lower()
+    for ingredient in data.ingredients
+    if ingredient and ingredient.strip()
+]
+
+    default_ingredients = [
+    ingredient.strip().lower()
+    for ingredient in DEFAULT_INGREDIENTS
+    ]
+
+    available_ingredients = list(set(
+    user_ingredients + default_ingredients
+    ))
+
     meals = get_meals_by_available_ingredients(
-        data.ingredients,
-        data.diet
+    available_ingredients,
+    data.diet
     )
-
-    if not meals:
-        return {
-            "message": "No suitable meals found with the available ingredients"
-        }
-
     # 6. Rank meals according to nutrition
     meals = rank_kitchen_meals(
         meals,
@@ -227,7 +262,7 @@ def recommend_kitchen_meals(data: KitchenRequest):
             "activity_level": data.activity_level
         },
 
-        "available_ingredients": data.ingredients,
+        "available_ingredients": available_ingredients,
 
         "recommended_meals": meals
     }
@@ -277,135 +312,194 @@ def get_all_meals():
 # RECOMMEND MEALS
 # =========================================================
 
-def generate_best_meal_plan(
-    breakfast_meals,
-    lunch_meals,
-    snack_meals,
-    dinner_meals,
-    target_calories,
-    target_protein
-):
 
-    best_plan = None
-    best_score = float("inf")
+# =========================================================
+# GENERATE AND RANK FOUR COMPLETE AI MEAL PLANS
+# =========================================================
 
-    for breakfast in breakfast_meals:
-
-        for lunch in lunch_meals:
-
-            for snack in snack_meals:
-
-                for dinner in dinner_meals:
-
-                    total_calories = (
-                        breakfast["calories"]
-                        + lunch["calories"]
-                        + snack["calories"]
-                        + dinner["calories"]
-                    )
-
-                    total_protein = (
-                        breakfast["protein"]
-                        + lunch["protein"]
-                        + snack["protein"]
-                        + dinner["protein"]
-                    )
-
-                    calorie_difference = abs(
-                        total_calories - target_calories
-                    )
-
-                    protein_difference = abs(
-                        total_protein - target_protein
-                    )
-
-                    score = (
-                        calorie_difference
-                        + (protein_difference * 10)
-                    )
-
-                    if score < best_score:
-
-                        best_score = score
-
-                        best_plan = {
-                            "breakfast": breakfast,
-                            "lunch": lunch,
-                            "snack": snack,
-                            "dinner": dinner,
-                            "total_calories": total_calories,
-                            "total_protein": total_protein
-                        }
-
-    return best_plan
-
-def generate_ai_meal_plan(
+def generate_ai_meal_plans(
     target_calories,
     target_protein,
     diet
 ):
 
-    breakfast = recommend_meals_by_ai(
+    # 1. Retrieve 12 KNN candidates per category
+
+    breakfast_meals = recommend_meals_by_ai(
         target_calories * 0.25,
         target_protein * 0.25,
         diet,
-        "breakfast"
+        "breakfast",
+        n_recommendations=12
     )
 
-    lunch = recommend_meals_by_ai(
+    lunch_meals = recommend_meals_by_ai(
         target_calories * 0.35,
         target_protein * 0.35,
         diet,
-        "lunch"
+        "lunch",
+        n_recommendations=12
     )
 
-    snack = recommend_meals_by_ai(
+    snack_meals = recommend_meals_by_ai(
         target_calories * 0.10,
         target_protein * 0.10,
         diet,
-        "snack"
+        "snacks",
+        n_recommendations=12
     )
 
-    dinner = recommend_meals_by_ai(
+    dinner_meals = recommend_meals_by_ai(
         target_calories * 0.30,
         target_protein * 0.30,
         diet,
-        "dinner"
+        "dinner",
+        n_recommendations=12
     )
 
-    # Check first
-    if not breakfast or not lunch or not snack or not dinner:
-        return None
+    # 2. Check whether all categories have candidates
 
-    # Calculate actual totals
-    total_calories = (
-        breakfast[0]["calories"]
-        + lunch[0]["calories"]
-        + snack[0]["calories"]
-        + dinner[0]["calories"]
+    if not all([
+        breakfast_meals,
+        lunch_meals,
+        snack_meals,
+        dinner_meals
+    ]):
+        return []
+
+    # 3. Generate all possible complete combinations
+
+    all_combinations = product(
+        breakfast_meals,
+        lunch_meals,
+        snack_meals,
+        dinner_meals
     )
 
-    total_protein = (
-        breakfast[0]["protein"]
-        + lunch[0]["protein"]
-        + snack[0]["protein"]
-        + dinner[0]["protein"]
+    ranked_plans = []
+
+    # 4. Calculate nutrition and rank each combination
+
+    for breakfast, lunch, snack, dinner in all_combinations:
+
+        total_calories = (
+            breakfast["calories"]
+            + lunch["calories"]
+            + snack["calories"]
+            + dinner["calories"]
+        )
+
+        total_protein = (
+            breakfast["protein"]
+            + lunch["protein"]
+            + snack["protein"]
+            + dinner["protein"]
+        )
+
+        total_carbs = (
+            breakfast["carbs"]
+            + lunch["carbs"]
+            + snack["carbs"]
+            + dinner["carbs"]
+        )
+
+        total_fat = (
+            breakfast["fat"]
+            + lunch["fat"]
+            + snack["fat"]
+            + dinner["fat"]
+        )
+
+        # Relative nutritional differences.
+        # Calories receive 70% weight and protein 30%.
+
+        calorie_difference = (
+            abs(total_calories - target_calories)
+            / max(target_calories, 1)
+        )
+
+        protein_difference = (
+            abs(total_protein - target_protein)
+            / max(target_protein, 1)
+        )
+
+        nutrition_score = (
+            0.70 * calorie_difference
+            + 0.30 * protein_difference
+        )
+
+        # Use KNN distances as a small tie-breaker.
+        average_knn_distance = sum(
+            meal.get("distance", 0)
+            for meal in [breakfast, lunch, snack, dinner]
+        ) / 4
+
+        final_score = (
+            nutrition_score
+            + (0.001 * average_knn_distance)
+        )
+
+        plan = {
+            "breakfast": breakfast,
+            "lunch": lunch,
+            "snack": snack,
+            "dinner": dinner,
+
+            "total_calories": round(total_calories, 2),
+            "total_protein": round(total_protein, 2),
+            "total_carbs": round(total_carbs, 2),
+            "total_fat": round(total_fat, 2),
+
+            "score": round(final_score, 6)
+        }
+
+        ranked_plans.append(plan)
+
+    # 5. Sort: lowest score means closest to daily targets
+
+    ranked_plans.sort(
+        key=lambda plan: plan["score"]
     )
 
-    return {
-        "breakfast": breakfast[0],
-        "lunch": lunch[0],
-        "snack": snack[0],
-        "dinner": dinner[0],
-        "total_calories": total_calories,
-        "total_protein": total_protein
-    }
+    # 6. Select four distinct complete combinations
 
-#meal recommendation
+    selected_plans = []
+    seen_combinations = set()
+
+    for plan in ranked_plans:
+
+        combination_key = (
+            plan["breakfast"]["id"],
+            plan["lunch"]["id"],
+            plan["snack"]["id"],
+            plan["dinner"]["id"]
+        )
+
+        if combination_key in seen_combinations:
+            continue
+
+        seen_combinations.add(combination_key)
+
+        plan["plan_number"] = len(selected_plans) + 1
+
+        selected_plans.append(plan)
+
+        if len(selected_plans) == 4:
+            break
+
+    return selected_plans
+
+
+
+# =========================================================
+# PERSONALIZED AI MEAL RECOMMENDATION
+# =========================================================
+
 @app.post("/recommend-meals")
 def recommend_meals(data: RecommendMeal):
 
     # 1. Calculate BMR
+
     bmr = calculate_bmr(
         data.height,
         data.weight,
@@ -414,58 +508,63 @@ def recommend_meals(data: RecommendMeal):
     )
 
     # 2. Calculate daily calorie requirement
+
     daily_calories = calculate_daily_calories(
         bmr,
         data.activity_level
     )
 
     # 3. Calculate target calories according to goal
+
     target_calories = calories_target_daily(
         daily_calories,
         data.goal
     )
 
     # 4. Calculate protein requirement
+
     protein_requirement = calculate_protein_requirement(
         data.weight,
         data.goal,
         data.activity_level
     )
 
-    meal_plan = generate_ai_meal_plan(
-    target_calories,
-    protein_requirement,
-    data.diet
+    # 5. Generate four complete meal plans
+
+    meal_plans = generate_ai_meal_plans(
+        target_calories,
+        protein_requirement,
+        data.diet
     )
 
-    if meal_plan is None:
-      return {
-        "message": "Could not generate meal plan"
-    }
+    # 6. Handle unavailable meal categories
+
+    if not meal_plans:
+        return {
+            "message": "Could not generate meal plans. "
+                       "Check whether all meal categories "
+                       "have meals for this diet."
+        }
+
+    # 7. Return response
 
     return {
-    "nutrition": {
-        "bmr": bmr,
-        "daily_calories": daily_calories,
-        "target_calories": target_calories,
-        "protein_requirement": protein_requirement
-    },
+        "nutrition": {
+            "bmr": round(bmr, 2),
+            "daily_calories": round(daily_calories, 2),
+            "target_calories": round(target_calories, 2),
+            "protein_requirement": round(protein_requirement, 2)
+        },
 
-    "user": {
-        "goal": data.goal,
-        "diet": data.diet
-    },
+        "user": {
+            "goal": data.goal,
+            "diet": data.diet
+        },
 
-    "recommended_meals": {
-        "breakfast": meal_plan["breakfast"],
-        "lunch": meal_plan["lunch"],
-        "snack": meal_plan["snack"],
-        "dinner": meal_plan["dinner"],
-        "total_calories": meal_plan["total_calories"],
-        "total_protein": meal_plan["total_protein"]
-    },
-    
-   }
+        "total_plans": len(meal_plans),
+
+        "plans": meal_plans
+    }
 
 #signup route
 
